@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LerneDeutsch - Modern German Learning App</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🇩🇪</text></svg>">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- MAIN APP STRUCTURE -->
+    <div class="app-container" id="app-container" style="display: none;">
+        
+        <!-- DW TOP NAVBAR -->
+        <header class="dw-header">
+            <div class="dw-navbar">
+                <div class="dw-logo-area">
+                    <svg class="dw-logo-svg" viewBox="0 0 100 55" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="27" cy="27" r="23" fill="none" stroke="currentColor" stroke-width="7"/>
+                        <path d="M 16 16 L 27 38 L 38 16" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M 52 13 L 62 42 L 72 24 L 82 42 L 92 13" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="dw-logo-text">DW Learn German</span>
+                </div>
+                
+                <ul class="dw-nav-menu" id="dw-nav-menu">
+                    <li class="dw-nav-link nav-item active" data-page="dashboard">
+                        <a href="#/dashboard" data-i18n="nav_dashboard">Dashboard</a>
+                    </li>
+                    <li class="dw-nav-link nav-item" data-page="courses">
+                        <a href="#/courses" data-i18n="nav_lessons">Lektionen</a>
+                    </li>
+                    <li class="dw-nav-link nav-item" data-page="vocabulary">
+                        <a href="#/vocabulary" data-i18n="nav_vocab">Vokabeln</a>
+                    </li>
+                    <li class="dw-nav-link nav-item" data-page="profile">
+                        <a href="#/profile" data-i18n="nav_profile">Profil & Erfolge</a>
+                    </li>
+                </ul>
+
+                <div class="dw-nav-right">
+                    <div class="streak-badge" id="guest-badge" style="display: none; background-color: rgba(214, 48, 49, 0.1); border-color: var(--secondary); color: var(--secondary); font-weight: 700;">
+                        <i class="fa-solid fa-user-secret"></i>&nbsp;<span data-i18n="guest_mode_badge">Gast-Modus</span>
+                    </div>
+                    
+                    <div class="streak-badge">
+                        <span class="streak-icon">🔥</span>
+                        <span id="header-streak-count">0</span> <span class="streak-text" data-i18n="streak_days">Tage Streak</span>
+                    </div>
+
+                    <!-- Language Selection Button -->
+                    <button class="theme-toggle" id="lang-toggle" title="Sprache wechseln / Switch Language" style="font-weight: 700; font-size: 0.85rem; width: auto; padding: 0 12px; border-radius: 50px; display: flex; align-items: center; gap: 4px;">
+                        <span id="lang-toggle-flag">🇩🇪</span> <span id="lang-toggle-text">DE</span>
+                    </button>
+                    
+                    <button class="theme-toggle" id="theme-toggle" title="Design wechseln">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+
+                    <!-- User badge -->
+                    <div class="dw-user-badge" id="dw-user-badge-btn">
+                        <div class="dw-user-avatar" id="user-avatar">U</div>
+                        <div style="display: flex; flex-direction: column; text-align: left; line-height: 1.1;">
+                            <span class="dw-user-name" id="user-display-name">Username</span>
+                            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;" id="user-display-level">Level A1</span>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-outline btn-sm" id="btn-logout">
+                        <i class="fa-solid fa-right-from-bracket"></i>&nbsp;<span data-i18n="btn_logout">Abmelden</span>
+                    </button>
+
+                    <button class="dw-mobile-toggle" id="dw-mobile-toggle-btn">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN WINDOW -->
+        <main class="main-content">
+            
+            <!-- PAGE HEADER -->
+            <div class="page-title-header" style="margin-bottom: 1.5rem;">
+                <h1 id="header-page-title" data-i18n="welcome" style="font-size: 2.2rem; font-weight: 800; color: var(--primary);">Willkommen</h1>
+                <p id="header-page-subtitle" data-i18n="welcome_sub" style="color: var(--text-muted); font-size: 1rem; margin-top: 4px;">German Language Platform</p>
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- SPA PAGES ROUTING CONTAINER                -->
+            <!-- ========================================== -->
+            <div id="page-content">
+
+                <!-- 1. DASHBOARD PAGE -->
+                <section class="spa-page" id="page-dashboard" style="display: none;">
+                    <div class="card" id="guest-alert-banner" style="display: none; background: linear-gradient(135deg, rgba(214, 48, 49, 0.15), rgba(201, 154, 46, 0.1)); border-left: 5px solid var(--secondary); margin-bottom: 1.5rem; padding: 1.2rem; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+                        <div>
+                            <h4 style="color: var(--secondary); font-size: 1.1rem; font-weight: 700;" data-i18n="guest_banner_title">Gast-Modus aktiv</h4>
+                            <p style="font-size: 0.9rem; margin-top: 4px; color: var(--text-muted);" data-i18n="guest_banner_text">Dein Lernfortschritt ist nur temporär in dieser Browsersitzung gespeichert. Registriere dich, um deinen Fortschritt dauerhaft zu speichern!</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" id="btn-guest-register-now" data-i18n="register_now_btn">Konto erstellen</button>
+                    </div>
+                    
+                    <div class="dw-hero-section">
+                        <div class="dw-hero-overlay">
+                            <h2 id="dashboard-welcome-msg" style="color: var(--primary); font-size: 1.8rem; font-weight: 800; margin-bottom: 8px;">Hallo, Lerner! 👋</h2>
+                            <p data-i18n="dashboard_hero_text" style="color: var(--text-main); font-size: 0.95rem; line-height: 1.6; margin-bottom: 1.5rem;">Bereit für eine neue Lektion heute? Konsistenz ist der Schlüssel zum Erlernen einer neuen Sprache. Verbessere deine Sprachfähigkeiten jeden Tag!</p>
+                            <button class="btn btn-secondary" onclick="appRouter.navigate('/courses')" data-i18n="learn_now">Jetzt lernen</button>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-grid" style="margin-top: 2rem;">
+                        <div class="card stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-book-open"></i></div>
+                            <div>
+                                <div class="stat-number" id="stat-completed-lessons">0</div>
+                                <div class="stat-label" data-i18n="stat_lessons_completed">Lektionen abgeschlossen</div>
+                            </div>
+                        </div>
+                        <div class="card stat-card secondary">
+                            <div class="stat-icon"><i class="fa-solid fa-check-double"></i></div>
+                            <div>
+                                <div class="stat-number" id="stat-mastered-vocab">0</div>
+                                <div class="stat-label" data-i18n="stat_vocab_mastered">Vokabeln gemeistert</div>
+                            </div>
+                        </div>
+                        <div class="card stat-card">
+                            <div class="stat-icon"><i class="fa-solid fa-bullseye"></i></div>
+                            <div>
+                                <div class="stat-number" id="stat-current-level">A1</div>
+                                <div class="stat-label" data-i18n="stat_current_level">Aktuelles Level (GER)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-grid-two-col" style="margin-top: 2rem;">
+                        <!-- CEFR Progress Bars -->
+                        <div class="card">
+                            <h3 data-i18n="cefr_progress">Lernfortschritt nach Level</h3>
+                            <div id="cefr-progress-list" style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 1.5rem;">
+                                <!-- Dynamic rendering of progress bars -->
+                            </div>
+                        </div>
+                        <!-- Quick Vocabulary Review Widget -->
+                        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                            <div>
+                                <h3 data-i18n="daily_vocab">Täglicher Wortschatz</h3>
+                                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;" data-i18n="vocab_widget_desc">Nutze unser Spaced Repetition System (Leitner), um Vokabeln dauerhaft in dein Langzeitgedächtnis zu übertragen.</p>
+                            </div>
+                            <div class="leitner-stats-container" id="leitner-stats">
+                                <!-- Dynamic box counts -->
+                            </div>
+                            <button class="btn btn-primary" onclick="appRouter.navigate('/vocabulary')" style="margin-top: 1.5rem; width: 100%;">
+                                <i class="fa-solid fa-bolt"></i> <span data-i18n="train_vocab">Vokabeln trainieren</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. COURSES / LESSONS LIST PAGE -->
+                <section class="spa-page" id="page-courses" style="display: none;">
+                    <div class="dw-section-title" data-i18n="dw_find_course">Finde den passenden Deutschkurs für dich</div>
+                    <div class="dw-levels-grid" id="level-selector">
+                        <div class="dw-level-card level-tab active" data-level="A1">
+                            <span class="dw-level-card-tag">A1</span>
+                            <div>
+                                <div class="dw-level-card-title" data-i18n="level_a1_title">Anfänger (Beginner)</div>
+                                <div class="dw-level-card-desc" data-i18n="level_a1_desc">Lerne einfache Sätze zu verstehen und zu formulieren.</div>
+                            </div>
+                        </div>
+                        <div class="dw-level-card level-tab" data-level="A2">
+                            <span class="dw-level-card-tag">A2</span>
+                            <div>
+                                <div class="dw-level-card-title" data-i18n="level_a2_title">Grundlegende Kenntnisse (Elementary)</div>
+                                <div class="dw-level-card-desc" data-i18n="level_a2_desc">Verständige dich in einfachen, alltäglichen Situationen.</div>
+                            </div>
+                        </div>
+                        <div class="dw-level-card level-tab" data-level="B1">
+                            <span class="dw-level-card-tag">B1</span>
+                            <div>
+                                <div class="dw-level-card-title" data-i18n="level_b1_title">Fortgeschrittene Sprachverwendung (Intermediate)</div>
+                                <div class="dw-level-card-desc" data-i18n="level_b1_desc">Bewältige die meisten Situationen auf Reisen und im Alltag.</div>
+                            </div>
+                        </div>
+                        <div class="dw-level-card level-tab" data-level="B2">
+                            <span class="dw-level-card-tag">B2</span>
+                            <div>
+                                <div class="dw-level-card-title" data-i18n="level_b2_title">Selbstständige Sprachverwendung (Upper Intermediate)</div>
+                                <div class="dw-level-card-desc" data-i18n="level_b2_desc">Verstehe komplexe Texte und spreche fließend mit Muttersprachlern.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lessons-grid" id="lessons-list">
+                        <!-- Lessons populated dynamically -->
+                    </div>
+                </section>
+
+                <!-- 3. LESSON DETAILS PAGE (Grammar, Vocabulary list and Quiz trigger) -->
+                <section class="spa-page" id="page-lesson-detail" style="display: none;">
+                    <div class="lesson-header-banner">
+                        <div>
+                            <span class="level-badge" id="lesson-detail-level">A1</span>
+                            <h2 id="lesson-detail-title" style="margin-top: 8px; font-size: 1.8rem;">Lesson Title</h2>
+                            <p id="lesson-detail-desc" style="color: var(--text-muted); margin-top: 4px; font-size: 0.95rem;">Lesson Description</p>
+                        </div>
+                        <button class="btn btn-outline" onclick="appRouter.navigate('/courses')">
+                            <i class="fa-solid fa-arrow-left"></i> <span data-i18n="back_btn">Zurück</span>
+                        </button>
+                    </div>
+
+                    <div class="lesson-tabs">
+                        <button class="lesson-tab-btn active" data-tab="grammar" data-i18n="tab_grammar">Grammatik & Erklärung</button>
+                        <button class="lesson-tab-btn" data-tab="vocab" data-i18n="tab_vocab">Vokabeln der Lektion</button>
+                        <button class="lesson-tab-btn" data-tab="quiz" data-i18n="tab_quiz">Lektions-Test</button>
+                    </div>
+
+                    <!-- Grammar Explanation Tab -->
+                    <div class="card tab-content active" id="lesson-tab-grammar">
+                        <div id="grammar-view">
+                            <!-- Grammar content loaded dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Lesson Vocabs Tab -->
+                    <div class="card tab-content" id="lesson-tab-vocab">
+                        <h3 data-i18n="lesson_vocab_title">Lektion Vokabeln</h3>
+                        <table class="vocab-list-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="th_german">Deutsch</th>
+                                    <th data-i18n="th_english">Englisch</th>
+                                    <th data-i18n="th_part_of_speech">Wortart</th>
+                                </tr>
+                            </thead>
+                            <tbody id="lesson-vocab-table-body">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Lesson Quiz Tab -->
+                    <div class="card tab-content" id="lesson-tab-quiz">
+                        <div id="quiz-intro-section" style="text-align: center; padding: 2rem 0;">
+                            <i class="fa-solid fa-circle-question" style="font-size: 3.5rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                            <h3 data-i18n="ready_for_test">Bereit für den Test?</h3>
+                            <p style="color: var(--text-muted); max-width: 500px; margin: 8px auto 2rem;" data-i18n="quiz_intro_desc">Teste dein Verständnis der Lektion durch diese Übung. Du musst mindestens 70% erreichen, um das nächste Level freizuschalten.</p>
+                            <button class="btn btn-primary" id="btn-start-quiz" data-i18n="start_quiz_btn">Quiz starten</button>
+                        </div>
+                        
+                        <!-- Quiz Practice Interface -->
+                        <div id="quiz-interface-section" style="display: none;" class="quiz-container">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-weight: 600;" id="quiz-question-number">Frage 1 von 3</span>
+                                <span style="font-weight: 600; color: var(--primary);" id="quiz-timer">Lektionstest</span>
+                            </div>
+                            <div class="quiz-progress-bar">
+                                <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+                            </div>
+                            
+                            <div class="quiz-question-card" id="quiz-question-card">
+                                <!-- Current question -->
+                            </div>
+                            
+                            <div class="quiz-actions" style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 1.5rem;">
+                                <button class="btn btn-outline" id="btn-quiz-check" style="display: none;">Prüfen</button>
+                                <button class="btn btn-primary" id="btn-quiz-next" style="display: none;">Nächste Frage</button>
+                            </div>
+                        </div>
+
+                        <!-- Quiz Result Interface -->
+                        <div id="quiz-result-section" style="display: none; text-align: center; padding: 2rem 0;">
+                            <div id="quiz-result-icon">
+                                <i class="fa-solid fa-trophy" style="font-size: 4rem; color: var(--warning); margin-bottom: 1rem;"></i>
+                            </div>
+                            <h2 id="quiz-result-headline">Glückwunsch! 🎉</h2>
+                            <p style="font-size: 1.2rem; margin: 12px 0 2rem;">Ergebnis: <strong id="quiz-result-score">80%</strong></p>
+                            <div id="quiz-result-message" style="color: var(--text-muted); max-width: 500px; margin: 0 auto 2rem;"></div>
+                            <button class="btn btn-primary" onclick="appRouter.navigate('/courses')">Lektionen ansehen</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. VOCABULARY SPACING PRACTICE PAGE -->
+                <section class="spa-page" id="page-vocabulary" style="display: none;">
+                    
+                    <!-- Tab Headers -->
+                    <div class="lesson-tabs" style="margin-bottom: 1.5rem;">
+                        <button class="lesson-tab-btn active" id="tab-btn-vocab-trainer" data-tab="trainer" data-i18n="tab_vocab_trainer">Karteikarten Trainer</button>
+                        <button class="lesson-tab-btn" id="tab-btn-vocab-dictionary" data-tab="dictionary" data-i18n="tab_vocab_dictionary">Wörterbuch & Suche</button>
+                        <button class="lesson-tab-btn" id="tab-btn-vocab-quiz" data-tab="quiz" data-i18n="tab_vocab_quiz">Vokabel-Test</button>
+                    </div>
+
+                    <!-- TAB 1: Leitner Flashcard Trainer -->
+                    <div class="tab-content active" id="vocab-tab-trainer">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                            <h3 data-i18n="vocab_trainer_title">Karteikarten Trainer (Leitner System)</h3>
+                            <div class="streak-badge" id="vocab-due-badge" style="background-color: rgba(var(--primary-rgb), 0.15); border-color: var(--primary); color: var(--text-main);">
+                                <span id="vocab-due-count">0</span> <span data-i18n="words_ready">Wörter bereit</span>
+                            </div>
+                        </div>
+
+                        <!-- Trainer Mode Selector -->
+                        <div class="trainer-mode-selector" id="trainer-mode-selector">
+                            <button class="trainer-mode-btn active" data-mode="flashcards" id="mode-btn-flashcards">
+                                <i class="fa-solid fa-clone"></i>
+                                <span>Karteikarten</span>
+                            </button>
+                            <button class="trainer-mode-btn" data-mode="multiple_choice" id="mode-btn-multiple-choice">
+                                <i class="fa-solid fa-list-check"></i>
+                                <span>Multiple Choice</span>
+                            </button>
+                            <button class="trainer-mode-btn" data-mode="writing" id="mode-btn-writing">
+                                <i class="fa-solid fa-pen-fancy"></i>
+                                <span>Schreiben</span>
+                            </button>
+                        </div>
+
+                        <div class="card flashcard-section" id="vocab-trainer-container">
+                            <!-- Flashcard wrapper -->
+                            <div class="flashcard-container" id="flashcard-container">
+                                <div class="flashcard" id="flashcard">
+                                    <!-- Front Face -->
+                                    <div class="card-face card-front">
+                                        <div class="card-vocab-pos" id="card-front-pos">Nomen</div>
+                                        <div class="card-vocab-word" id="card-front-german">Wasser</div>
+                                        <div style="margin-top: 1.5rem; text-align: center;">
+                                            <p style="font-weight: 600; color: var(--text-muted);" data-i18n="vocab_example_label">Beispielsatz:</p>
+                                            <p class="vocab-example" id="card-front-example" style="font-size: 1.05rem; margin-top: 4px;">Ein Glas Wasser, bitte.</p>
+                                        </div>
+                                        <div class="card-hint" data-i18n="flip_hint">Klicken zum Umdrehen</div>
+                                    </div>
+                                    <!-- Back Face -->
+                                    <div class="card-face card-back">
+                                        <div class="card-vocab-pos" id="card-back-pos">Noun</div>
+                                        <div class="card-vocab-translation" id="card-back-english">Water</div>
+                                        <div style="margin-top: 1.5rem; text-align: center;">
+                                            <p style="font-weight: 600; color: var(--text-muted);" data-i18n="vocab_translation_label">Übersetzung:</p>
+                                            <p class="vocab-example" id="card-back-example-translation" style="font-size: 1.05rem; margin-top: 4px;">A glass of water, please.</p>
+                                        </div>
+                                        <div class="card-hint" data-i18n="know_it_hint">Wusstest du es? Wähle unten:</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Spaced repetition feedback button controls -->
+                            <div class="flashcard-actions" id="flashcard-actions" style="visibility: hidden;">
+                                <button class="btn btn-outline btn-flashcard" id="btn-flash-incorrect" style="border-color: var(--error); color: var(--error);">
+                                    <i class="fa-solid fa-xmark"></i> <span data-i18n="btn_incorrect">Falsch / Noch mal</span>
+                                </button>
+                                <button class="btn btn-primary btn-flashcard" id="btn-flash-correct" style="background-color: var(--success); color: white;">
+                                    <i class="fa-solid fa-check"></i> <span data-i18n="btn_correct">Richtig gewusst!</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: Vocabulary Dictionary & Browser -->
+                    <div class="card tab-content" id="vocab-tab-dictionary" style="display: none;">
+                        <div class="dictionary-controls" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center;">
+                            <!-- Search Input -->
+                            <div class="form-group" style="flex: 1; min-width: 220px; margin-bottom: 0;">
+                                <div style="position: relative;">
+                                    <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+                                    <input type="text" id="dict-search-input" class="text-input" placeholder="Wort suchen / Search word..." style="padding-left: 38px; height: 44px; margin-bottom: 0; width: 100%; box-sizing: border-box;">
+                                </div>
+                            </div>
+                            <!-- CEFR Level Dropdown -->
+                            <div class="form-group" style="width: 150px; margin-bottom: 0;">
+                                <select id="dict-level-filter" class="text-input" style="height: 44px; padding: 0 10px; margin-bottom: 0; width: 100%; box-sizing: border-box; font-weight: 600;">
+                                    <option value="" data-i18n="filter_all_levels">Alle Levels</option>
+                                    <option value="A1">A1</option>
+                                    <option value="A2">A2</option>
+                                    <option value="B1">B1</option>
+                                    <option value="B2">B2</option>
+                                </select>
+                            </div>
+                            <!-- Lesson Dropdown -->
+                            <div class="form-group" style="width: 180px; margin-bottom: 0;">
+                                <select id="dict-lesson-filter" class="text-input" style="height: 44px; padding: 0 10px; margin-bottom: 0; width: 100%; box-sizing: border-box; font-weight: 600;">
+                                    <option value="" data-i18n="filter_all_lessons">Alle Lektionen</option>
+                                    <option value="1" data-i18n="lesson_1_opt">Lektion 1 (A1)</option>
+                                    <option value="2" data-i18n="lesson_2_opt">Lektion 2 (A1)</option>
+                                    <option value="3" data-i18n="lesson_3_opt">Lektion 3 (A2)</option>
+                                    <option value="4" data-i18n="lesson_4_opt">Lektion 4 (A2)</option>
+                                    <option value="5" data-i18n="lesson_5_opt">Lektion 5 (B1)</option>
+                                    <option value="6" data-i18n="lesson_6_opt">Lektion 6 (B1)</option>
+                                    <option value="7" data-i18n="lesson_7_opt">Lektion 7 (B2)</option>
+                                    <option value="8" data-i18n="lesson_8_opt">Lektion 8 (B2)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Vocabulary Table -->
+                        <div style="overflow-x: auto; width: 100%;">
+                            <table class="vocab-list-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 40%;" data-i18n="th_german">Deutsch</th>
+                                        <th style="width: 40%;" data-i18n="th_english">Englisch</th>
+                                        <th style="width: 10%;" data-i18n="th_part_of_speech">Wortart</th>
+                                        <th style="width: 10%;" data-i18n="th_level">Level</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dict-table-body">
+                                    <!-- Dynamic rows loaded via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination Controls -->
+                        <div class="pagination-container" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; flex-wrap: wrap; gap: 1rem; border-top: 1px solid var(--border-color); padding-top: 1.2rem;">
+                            <div style="font-size: 0.9rem; color: var(--text-muted);">
+                                <span data-i18n="pagination_total_label">Gesamt:</span> <strong id="dict-total-count">0</strong> <span data-i18n="pagination_words_label">Wörter</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <button class="btn btn-outline btn-sm" id="btn-dict-prev" style="height: 38px; width: 38px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fa-solid fa-chevron-left"></i>
+                                </button>
+                                <span id="dict-page-indicator" style="font-weight: 600; font-size: 0.95rem; min-width: 110px; text-align: center;">Seite 1 von 1</span>
+                                <button class="btn btn-outline btn-sm" id="btn-dict-next" style="height: 38px; width: 38px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fa-solid fa-chevron-right"></i>
+                                </button>
+                            </div>
+                            <div>
+                                <select id="dict-limit-select" class="text-input" style="height: 38px; padding: 0 10px; margin-bottom: 0; width: 110px; box-sizing: border-box; font-size: 0.85rem; font-weight: 600;">
+                                    <option value="25">25 / page</option>
+                                    <option value="50" selected>50 / page</option>
+                                    <option value="100">100 / page</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: Vocabulary Quiz -->
+                    <div class="card tab-content" id="vocab-tab-quiz" style="display: none;">
+                        <!-- Intro Screen -->
+                        <div id="vocab-quiz-intro-section" style="text-align: center; padding: 2rem 0;">
+                            <i class="fa-solid fa-circle-question" style="font-size: 3.5rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                            <h3 data-i18n="ready_for_vocab_quiz">Bereit für den Vokabel-Test?</h3>
+                            <p style="color: var(--text-muted); max-width: 500px; margin: 8px auto 2rem;" data-i18n="vocab_quiz_intro_desc">Teste deine gelernten Wörter mit einem 10-Fragen Multiple-Choice Quiz.</p>
+                            <button class="btn btn-primary" id="btn-vocab-start-quiz" data-i18n="start_vocab_quiz_btn">Vokabel-Test starten</button>
+                        </div>
+                        
+                        <!-- Quiz Interface -->
+                        <div id="vocab-quiz-interface-section" style="display: none;" class="quiz-container">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-weight: 600;" id="vocab-quiz-question-number">Frage 1 von 10</span>
+                                <span style="font-weight: 600; color: var(--primary);" id="vocab-quiz-timer">Vokabel-Test</span>
+                            </div>
+                            <div class="quiz-progress-bar">
+                                <div class="quiz-progress-fill" id="vocab-quiz-progress-fill"></div>
+                            </div>
+                            
+                            <div class="quiz-question-card" id="vocab-quiz-question-card">
+                                <!-- Loaded dynamically -->
+                            </div>
+                            
+                            <div class="quiz-actions" style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 1.5rem;">
+                                <button class="btn btn-outline" id="btn-vocab-quiz-check" style="display: none;">Prüfen</button>
+                                <button class="btn btn-primary" id="btn-vocab-quiz-next" style="display: none;">Nächste Frage</button>
+                            </div>
+                        </div>
+
+                        <!-- Quiz Result -->
+                        <div id="vocab-quiz-result-section" style="display: none; text-align: center; padding: 2rem 0;">
+                            <div id="vocab-quiz-result-icon">
+                                <i class="fa-solid fa-trophy" style="font-size: 4rem; color: var(--warning); margin-bottom: 1rem;"></i>
+                            </div>
+                            <h2 id="vocab-quiz-result-headline">Glückwunsch! 🎉</h2>
+                            <p style="font-size: 1.2rem; margin: 12px 0 2rem;">Ergebnis: <strong id="vocab-quiz-result-score">80%</strong></p>
+                            <div id="vocab-quiz-result-message" style="color: var(--text-muted); max-width: 500px; margin: 0 auto 2rem;"></div>
+                            <button class="btn btn-primary" id="btn-vocab-quiz-restart">Noch mal versuchen</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. PROFILE & ACHIEVEMENTS PAGE -->
+                <section class="spa-page" id="page-profile" style="display: none;">
+                    <div class="content-grid-two-col">
+                        <div class="card">
+                            <h3 data-i18n="profile_title">Dein Benutzerprofil</h3>
+                            <div style="display: flex; align-items: center; gap: 24px; margin-top: 1.5rem;">
+                                <div class="avatar" style="width: 80px; height: 80px; font-size: 2.2rem;" id="profile-avatar">U</div>
+                                <div>
+                                    <h4 id="profile-username" style="font-size: 1.4rem;">Username</h4>
+                                    <p id="profile-email" style="color: var(--text-muted); font-size: 0.95rem;">email@example.com</p>
+                                    <span class="level-badge" id="profile-level" style="display: inline-block; margin-top: 8px;">A1 Anfänger</span>
+                                </div>
+                            </div>
+                            <div style="border-top: 1px solid var(--border-color); margin-top: 2rem; padding-top: 1.5rem;">
+                                <p style="font-weight: 600; margin-bottom: 8px;" data-i18n="profile_joined_label">Konto erstellt am:</p>
+                                <p id="profile-joined" style="color: var(--text-muted);">Datum</p>
+                            </div>
+                            <div style="border-top: 1px solid var(--border-color); margin-top: 1.5rem; padding-top: 1.5rem; display: none;" id="profile-guest-upgrade-section">
+                                <!-- Upgrade CTA for guest users -->
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3 data-i18n="profile_achievements_title">Errungenschaften & Badges</h3>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;" data-i18n="profile_badges_desc">Schließe Lektionen und Vokabelübungen ab, um Badges freizuschalten.</p>
+                            
+                            <div class="badges-grid" id="profile-badges-grid">
+                                <div class="badge-card" id="badge-welcome">
+                                    <div class="badge-icon">👋</div>
+                                    <div class="badge-name" data-i18n="badge_welcome">Willkommen!</div>
+                                </div>
+                                <div class="badge-card" id="badge-streak-3">
+                                    <div class="badge-icon">🔥</div>
+                                    <div class="badge-name" data-i18n="badge_streak">3 Tage Streak</div>
+                                </div>
+                                <div class="badge-card" id="badge-lessons-3">
+                                    <div class="badge-icon">📚</div>
+                                    <div class="badge-name" data-i18n="badge_lessons">3 Lektionen</div>
+                                </div>
+                                <div class="badge-card" id="badge-vocab-10">
+                                    <div class="badge-icon">🧠</div>
+                                    <div class="badge-name" data-i18n="badge_vocab">10 Vokabeln</div>
+                                </div>
+                                <div class="badge-card" id="badge-level-a2">
+                                    <div class="badge-icon">🌟</div>
+                                    <div class="badge-name" data-i18n="badge_level_a2">A2 Unlocked</div>
+                                </div>
+                                <div class="badge-card" id="badge-level-b1">
+                                    <div class="badge-icon">🚀</div>
+                                    <div class="badge-name" data-i18n="badge_level_b1">B1 Unlocked</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 6. LANDING PAGE & USER AUTH LOGIN/REGISTER -->
+    <!-- ========================================== -->
+    <div id="page-landing-wrapper" class="auth-wrapper">
+        
+        <!-- Welcome Splash Screen -->
+        <div class="card auth-card" id="page-landing">
+            <div class="auth-header">
+                <div class="logo-icon" style="margin: 0 auto; width: 60px; height: 60px;"></div>
+                <h2 style="margin-top: 1rem; font-size: 2.2rem; font-weight: 800;">LerneDeutsch</h2>
+                <p data-i18n="landing_subtitle">German language learning made simple, modern, and effective.</p>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 2rem;">
+                <button class="btn btn-primary" id="btn-splash-login" data-i18n="splash_login_btn">Anmelden (Sign In)</button>
+                <button class="btn btn-outline" id="btn-splash-register" data-i18n="splash_register_btn">Registrieren (Sign Up)</button>
+                <button class="btn btn-secondary" id="btn-splash-guest" data-i18n="splash_guest_btn">Als Gast fortfahren</button>
+            </div>
+        </div>
+
+        <!-- Auth Forms Screen -->
+        <div class="card auth-card" id="page-auth" style="display: none;">
+            <div class="auth-header">
+                <div class="logo-icon" style="margin: 0 auto; width: 50px; height: 50px;"></div>
+                <h2 id="auth-title" data-i18n="auth_login_title">Anmelden</h2>
+                <p id="auth-subtitle" data-i18n="auth_login_subtitle">Login to track your progress</p>
+            </div>
+
+            <!-- Login / Signup Form -->
+            <form id="auth-form">
+                <div class="form-group" id="form-group-username" style="display: none;">
+                    <label for="auth-username" data-i18n="auth_username_label">Nutzername (Username)</label>
+                    <input type="text" id="auth-username" class="text-input" data-i18n-placeholder="auth_username_placeholder" placeholder="Wähle einen Nutzernamen">
+                </div>
+                
+                <div class="form-group">
+                    <label for="auth-email" data-i18n="auth_email_label">E-Mail Adresse</label>
+                    <input type="email" id="auth-email" class="text-input" data-i18n-placeholder="auth_email_placeholder" placeholder="deine@email.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="auth-password" data-i18n="auth_password_label">Passwort</label>
+                    <input type="password" id="auth-password" class="text-input" data-i18n-placeholder="auth_password_placeholder" placeholder="Mindestens 6 Zeichen" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem; padding: 14px;" id="btn-auth-submit" data-i18n="auth_submit_login">Einloggen</button>
+                <button type="button" class="btn btn-secondary" style="width: 100%; margin-top: 0.8rem; padding: 14px;" id="btn-auth-guest" data-i18n="auth_guest_btn">Als Gast fortfahren</button>
+            </form>
+
+            <div class="auth-footer-text">
+                <span id="auth-switch-prompt" data-i18n="auth_switch_to_register_prompt">Noch kein Konto?</span>
+                <a href="#" id="auth-switch-link" data-i18n="auth_switch_to_register_link">Jetzt registrieren</a>
+            </div>
+            
+            <button class="btn btn-outline" style="width: 100%; margin-top: 1rem; padding: 10px;" id="btn-auth-back" data-i18n="back_btn">Zurück</button>
+        </div>
+
+    </div>
+
+    <!-- Application Script Router and Logic -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
