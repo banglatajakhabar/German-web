@@ -12,6 +12,9 @@ app.secret_key = os.environ.get('FLASK_SECRET_KEY', secrets.token_hex(24))
 # Configure session to expire in 7 days
 app.permanent_session_lifetime = timedelta(days=7)
 
+# Ensure database is initialized on import (critical for Gunicorn deployments)
+init_db()
+
 # --- PASSWORD HASHING HELPERS ---
 def hash_password(password):
     salt = os.urandom(16)
